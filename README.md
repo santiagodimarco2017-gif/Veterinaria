@@ -60,6 +60,15 @@ fármaco por separado. **🧮 Calcular** abre la calculadora de Dosis con esa do
 cargada para obtener ml o comprimidos según el peso. Los datos están en
 `patologias.js`; las dudas del escaneo están marcadas con ⚠.
 
+## Mis fármacos y dosis
+
+En la pestaña Dosis podés sumar lo que no está cargado:
+
+- **➕ Agregar fármaco** (arriba de la lista): nombre, grupo, concentración habitual opcional y su primera dosis (indicación, especie, dosis mín.–máx., unidad, frecuencia, vía, nota; con unidades por día también las tomas diarias). Aparece con la etiqueta *Mío*.
+- **➕ Agregar dosis** (dentro de cualquier fármaco, también los de la app): suma una indicación propia, marcada *Mía*.
+- Las dosis y fármacos propios se pueden **editar** y **borrar**; los de la app no se modifican.
+- Se guardan en el teléfono (`uv.custom`) y van incluidos en la copia de seguridad de Fichas.
+
 ## Descargar el APK
 
 Cada push compila el APK con GitHub Actions y lo publica en **Releases** (`DosisVet.apk`).

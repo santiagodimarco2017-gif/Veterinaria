@@ -64,8 +64,17 @@ const FREE = {
   p: [{ l: 'Dosis personalizada', sp: 'pg', d: [NaN, NaN], u: 'mg/kg', f: '', v: '' }],
 };
 const FREE_UNITS = ['mg/kg', 'µg/kg', 'UI/kg', 'ml/kg', 'g/kg', 'mg/animal', 'UI/animal', 'ml/animal', 'mg/m2', 'mg/kg/h', 'µg/kg/min', 'µg/kg/h', 'mg/kg/día'];
-const ALL = [FREE, ...DRUGS];
-const byId = Object.fromEntries(ALL.map((d) => [d.id, d]));
+const byId = {};
+// Grupo para los fármacos agregados por el usuario.
+const MIOS = { id: 'mios', name: 'Mis fármacos' };
+const gruposLista = () => (DRUGS.some((d) => d.g === 'mios') ? [...GROUPS, MIOS] : GROUPS);
+// Vuelve a sumar los fármacos y dosis propios (personal.js) y rearma el índice.
+function recargar() {
+  if (typeof Personal !== 'undefined') Personal.aplicar(DRUGS);
+  for (const k of Object.keys(byId)) delete byId[k];
+  for (const d of [FREE, ...DRUGS]) byId[d.id] = d;
+}
+recargar();
 
 // ───────────────────────── Estado ─────────────────────────
 const state = {
@@ -93,19 +102,19 @@ function rangeText(p) {
 
 // ───────────────────────── Lista ─────────────────────────
 function renderChips() {
-  const chips = [{ id: 'all', name: 'Todos' }, ...GROUPS];
+  const chips = [{ id: 'all', name: 'Todos' }, ...gruposLista()];
   $('#chips').innerHTML = chips.map((c) =>
     `<button class="chip ${state.group === c.id ? 'on' : ''}" data-g="${c.id}">${esc(c.name.split(',')[0])}</button>`).join('');
 }
 
 function renderList() {
   const q = norm(state.q.trim());
-  const groups = state.group === 'all' ? GROUPS : GROUPS.filter((g) => g.id === state.group);
+  const groups = state.group === 'all' ? gruposLista() : gruposLista().filter((g) => g.id === state.group);
   let html = '';
   if (!q && state.group === 'all') html += drugRow(FREE);
   for (const g of groups) {
     const items = DRUGS.filter((d) => d.g === g.id)
-      .filter((d) => presetsFor(d).length || (d.contra && d.contra[state.sp]))
+      .filter((d) => d.user || presetsFor(d).length || (d.contra && d.contra[state.sp]))
       .filter((d) => !q || norm(d.name).includes(q));
     if (!items.length) continue;
     html += `<h3 class="group">${esc(g.name)}</h3>` + items.map(drugRow).join('');
@@ -117,8 +126,10 @@ function renderList() {
 function drugRow(d) {
   const ps = presetsFor(d);
   const contra = d.contra && d.contra[state.sp];
-  const sub = contra ? '<span class="bad">Contraindicado</span>' : d.free ? 'Ingresá dosis y concentración a mano' : esc(rangeText(ps[0])) + (ps.length > 1 ? ` · +${ps.length - 1}` : '');
-  return `<button class="drug" data-id="${d.id}"><span class="dn">${esc(d.name)}</span><span class="ds">${sub}</span></button>`;
+  const sub = contra ? '<span class="bad">Contraindicado</span>' : d.free ? 'Ingresá dosis y concentración a mano'
+    : !ps.length ? 'Sin dosis cargada para ' + (state.sp === 'g' ? 'gato' : 'perro')
+    : esc(rangeText(ps[0])) + (ps.length > 1 ? ` · +${ps.length - 1}` : '');
+  return `<button class="drug" data-id="${d.id}"><span class="dn">${esc(d.name)}${d.user ? ' <span class="tag mia">Mío</span>' : ''}</span><span class="ds">${sub}</span></button>`;
 }
 
 // ───────────────────────── Detalle ─────────────────────────
@@ -168,19 +179,25 @@ function renderDetail() {
   $('#d-contra').innerHTML = (contra ? `<div class="alert bad">⛔ ${esc(contra)}</div>` : '') + drugInfoHtml(d);
   const ps = presetsFor(d);
   const body = $('#d-body');
-  if (!ps.length) { body.hidden = true; return; }
+  if (!ps.length) {
+    body.hidden = true;
+    renderAcciones(null);
+    if (!contra) $('#d-contra').innerHTML += `<div class="alert info-note">No hay dosis cargadas para ${state.sp === 'g' ? 'gato' : 'perro'}. Podés agregar una con «➕ Agregar dosis».</div>`;
+    return;
+  }
   body.hidden = false;
   if (state.pi >= ps.length) state.pi = 0;
 
   $('#d-presets').innerHTML = d.free ? '' : ps.map((p, i) => `
     <button class="preset ${i === state.pi ? 'on' : ''}" data-i="${i}">
-      <span class="pl">${esc(p.l)}${p.src === 'Doti' ? ' <span class="tag doti">Doti</span>' : ''}${p.cri ? ' <span class="tag cri">IC</span>' : ''}</span>
+      <span class="pl">${esc(p.l)}${p.src === 'Doti' ? ' <span class="tag doti">Doti</span>' : ''}${p.user ? ' <span class="tag mia">Mía</span>' : ''}${p.cri ? ' <span class="tag cri">IC</span>' : ''}</span>
       <span class="pr">${esc(rangeText(p))}${p.f ? ' · ' + esc(p.f) : ''}</span>
     </button>`).join('');
   $('#d-presets-wrap').hidden = d.free || ps.length < 2;
 
   const p = currentPreset();
   state.dose = p.tiers ? NaN : p.d[0];
+  renderAcciones(p);
   renderPresetInfo(p);
   renderDoseInput(p);
   renderPresentation(p);
@@ -276,6 +293,7 @@ function renderPresetInfo(p) {
   if (p.v) bits.push(`<div><b>Vía:</b> ${esc(p.v)}</div>`);
   if (p.n) bits.push(`<div class="note">${esc(p.n)}</div>`);
   if (p.src === 'PDF') bits.push('<div class="src">Fuente: vademécum / protocolo propio</div>');
+  if (p.user) bits.push('<div class="src">Dosis agregada por vos</div>');
   if (p.src === 'Doti') bits.push('<div class="src">Fuente: Doti FJ. Uso práctico de los antibióticos en la clínica de pequeños animales. Inter-Médica, 2009.</div>');
   $('#d-info').innerHTML = bits.join('');
   $('#d-info').hidden = !bits.length;
@@ -593,6 +611,11 @@ function bind() {
     const b = e.target.closest('.drug'); if (b) openDrug(b.dataset.id);
   });
   $('#back').addEventListener('click', () => history.back());
+  $('#add-drug').addEventListener('click', () => formFarmaco(null));
+  $('#d-user').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    accionUsuario(b.dataset.a);
+  });
   window.addEventListener('popstate', () => {
     const id = location.hash.slice(1);
     if (id && byId[id]) openDrug(id, false); else closeDrug();
@@ -645,12 +668,207 @@ function bind() {
   });
 }
 
+// ───────────────────────── Fármacos y dosis propios ─────────────────────────
+// Botones de usuario en el detalle: agregar dosis, editar/borrar la dosis propia
+// elegida y, en fármacos propios, editar/borrar el fármaco.
+function renderAcciones(p) {
+  const d = state.drug;
+  const box = $('#d-user');
+  if (d.free) { box.innerHTML = ''; return; }
+  let html = '<button data-a="add-dose">➕ Agregar dosis</button>';
+  if (p && p.user && p.id) html += '<button data-a="edit-dose">✏️ Editar esta dosis</button><button data-a="del-dose" class="del">🗑 Borrar esta dosis</button>';
+  if (d.user) html += '<button data-a="edit-drug">✏️ Editar fármaco</button><button data-a="del-drug" class="del">🗑 Borrar fármaco</button>';
+  box.innerHTML = html;
+}
+
+function accionUsuario(a) {
+  const d = state.drug;
+  const p = currentPreset();
+  if (a === 'add-dose') formDosis(d, null);
+  if (a === 'edit-dose' && p && p.user) formDosis(d, p);
+  if (a === 'edit-drug') formFarmaco(d);
+  if (a === 'del-dose' && p && p.user) {
+    if (!confirm(`¿Borrar la dosis «${p.l}»?`)) return;
+    Personal.borrarDosis(d.id, p.id);
+    recargar();
+    state.pi = 0;
+    clearCRI();
+    renderDetail();
+    Registro.toast('Dosis borrada');
+  }
+  if (a === 'del-drug' && d.user) {
+    if (!confirm(`¿Borrar «${d.name}» y todas sus dosis?`)) return;
+    Personal.borrarFarmaco(d.id);
+    recargar();
+    renderChips();
+    history.back();
+    Registro.toast('Fármaco borrado');
+  }
+}
+
+// Ventana emergente sencilla. Devuelve el contenedor del formulario.
+function abrirModal(titulo, cuerpo, alGuardar) {
+  cerrarModal();
+  const ov = document.createElement('div');
+  ov.className = 'modal-ov';
+  ov.innerHTML = `<form class="modal-box" novalidate><h3>${esc(titulo)}</h3>${cuerpo}
+    <div class="modal-err" hidden></div>
+    <div class="modal-btns"><button type="button" class="m-cancel">Cancelar</button><button type="submit" class="m-ok">Guardar</button></div></form>`;
+  document.body.appendChild(ov);
+  const form = ov.querySelector('form');
+  const err = ov.querySelector('.modal-err');
+  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('.m-cancel')) cerrarModal(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = alGuardar(form);
+    if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); } else cerrarModal();
+  });
+  const first = form.querySelector('input');
+  if (first) first.focus();
+  return form;
+}
+
+function cerrarModal() {
+  const ov = document.querySelector('.modal-ov');
+  if (!ov) return false;
+  ov.remove();
+  return true;
+}
+
+const optsGrupos = (sel) => [...GROUPS, MIOS].map((g) => `<option value="${g.id}" ${g.id === sel ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+const optsUnidad = (sel) => FREE_UNITS.map((u) => `<option value="${u}" ${u === sel ? 'selected' : ''}>${esc(u.replace('m2', 'm²'))}</option>`).join('');
+const optsCant = (sel) => ['mg', 'µg', 'g', 'UI'].map((u) => `<option ${u === sel ? 'selected' : ''}>${u}</option>`).join('');
+const numTxt = (n) => (isFinite(n) && n !== null ? String(n).replace('.', ',') : '');
+
+// Campos de una dosis (para fármaco nuevo o dosis nueva/editada).
+function camposDosis(p) {
+  const sp = p ? p.sp : state.sp;
+  const u = p ? p.u : 'mg/kg';
+  const max = p && p.d[1] !== p.d[0] ? numTxt(p.d[1]) : '';
+  return `
+    <label class="lbl">Indicación</label>
+    <input name="l" value="${esc(p ? p.l : '')}" placeholder="Ej: Dosis general, Otitis, Sedación…" autocomplete="off">
+    <label class="lbl">Especie</label>
+    <select name="sp">
+      <option value="p" ${sp === 'p' ? 'selected' : ''}>🐶 Perro</option>
+      <option value="g" ${sp === 'g' ? 'selected' : ''}>🐱 Gato</option>
+      <option value="pg" ${sp === 'pg' ? 'selected' : ''}>Perro y gato</option>
+    </select>
+    <label class="lbl">Dosis <span class="muted">(si es una sola, dejá vacío el máximo)</span></label>
+    <div class="inrow"><input name="dmin" inputmode="decimal" placeholder="Mín." value="${p ? numTxt(p.d[0]) : ''}" autocomplete="off"><span>–</span><input name="dmax" inputmode="decimal" placeholder="Máx." value="${max}" autocomplete="off"></div>
+    <label class="lbl">Unidad</label>
+    <select name="u">${optsUnidad(u)}</select>
+    <div class="m-tomas" ${u.endsWith('/día') ? '' : 'hidden'}>
+      <label class="lbl">Tomas por día</label>
+      <input name="tomas" inputmode="numeric" placeholder="Ej: 2" value="${p && p.tomas ? p.tomas : ''}" autocomplete="off">
+    </div>
+    <label class="lbl">Frecuencia</label>
+    <input name="f" value="${esc(p ? p.f : '')}" placeholder="Ej: cada 12 h, dosis única…" autocomplete="off">
+    <label class="lbl">Vía</label>
+    <input name="v" value="${esc(p ? p.v : '')}" placeholder="Ej: VO, IV, IM, SC" autocomplete="off">
+    <label class="lbl">Nota <span class="muted">(opcional)</span></label>
+    <input name="n" value="${esc(p ? p.n || '' : '')}" placeholder="Ej: con comida, máximo 7 días…" autocomplete="off">`;
+}
+
+function leerDosis(form) {
+  const v = (k) => (form.elements[k] ? form.elements[k].value.trim() : '');
+  const dmin = num(v('dmin'));
+  const dmaxTxt = v('dmax');
+  const dmax = dmaxTxt ? num(dmaxTxt) : dmin;
+  if (!(dmin > 0)) return 'Ingresá la dosis (un número mayor que 0).';
+  if (!(dmax > 0) || dmax < dmin) return 'La dosis máxima tiene que ser mayor o igual que la mínima.';
+  const u = v('u');
+  const dosis = { l: v('l') || 'Dosis', sp: v('sp'), d: [dmin, dmax], u, f: v('f'), v: v('v'), n: v('n') };
+  const tomas = Math.round(num(v('tomas')));
+  if (u.endsWith('/día') && tomas > 1) dosis.tomas = tomas;
+  return dosis;
+}
+
+function mostrarTomas(form) {
+  form.elements.u.addEventListener('change', () => {
+    form.querySelector('.m-tomas').hidden = !form.elements.u.value.endsWith('/día');
+  });
+}
+
+// Formulario de fármaco: nuevo (drug = null, con su primera dosis) o edición.
+function formFarmaco(drug) {
+  const c = (drug && drug.conc) || {};
+  const tipo = drug && drug.info && drug.info.tipo ? drug.info.tipo : '';
+  const cuerpo = `
+    <label class="lbl">Nombre del fármaco</label>
+    <input name="name" value="${esc(drug ? drug.name : '')}" placeholder="Ej: Maropitant" autocomplete="off">
+    <label class="lbl">Grupo</label>
+    <select name="g">${optsGrupos(drug ? drug.g : 'mios')}</select>
+    <label class="lbl">Concentración habitual <span class="muted">(opcional)</span></label>
+    <div class="inrow conc"><input name="ca" inputmode="decimal" placeholder="Cantidad" value="${numTxt(c.a)}" autocomplete="off">
+      <select name="cau">${optsCant(c.au || 'mg')}</select><span>en</span>
+      <input name="cml" inputmode="decimal" placeholder="ml" value="${numTxt(c.ml || 1)}" autocomplete="off"><span>ml</span></div>
+    <label class="lbl">Descripción <span class="muted">(opcional)</span></label>
+    <input name="tipo" value="${esc(tipo)}" placeholder="Ej: antiemético, antagonista NK-1" autocomplete="off">
+    ${drug ? '' : '<h4 class="m-sub">Primera dosis</h4>' + camposDosis(null)}`;
+  const form = abrirModal(drug ? 'Editar fármaco' : 'Agregar fármaco', cuerpo, (f) => {
+    const v = (k) => f.elements[k].value.trim();
+    const name = v('name');
+    if (!name) return 'Escribí el nombre del fármaco.';
+    const datos = { name, g: v('g') };
+    const ca = num(v('ca'));
+    datos.conc = ca > 0 ? { a: ca, au: v('cau'), ml: num(v('cml')) > 0 ? num(v('cml')) : 1 } : undefined;
+    datos.info = v('tipo') ? { tipo: v('tipo') } : undefined;
+    if (drug) {
+      Personal.editarFarmaco(drug.id, datos);
+      // Si cambió la concentración habitual, se descarta la que quedó guardada del último cálculo.
+      if (JSON.stringify(drug.conc || null) !== JSON.stringify(datos.conc || null)) store.set('uv.pres.' + drug.id, null);
+      recargar();
+      renderChips();
+      openDrug(drug.id, false);
+      Registro.toast('Fármaco actualizado');
+      return '';
+    }
+    const dosis = leerDosis(f);
+    if (typeof dosis === 'string') return dosis;
+    const id = Personal.agregarFarmaco(datos, dosis);
+    recargar();
+    renderChips();
+    if (!dosis.sp.includes(state.sp)) { state.sp = dosis.sp; store.set('uv.sp', state.sp); syncSpecies(); }
+    openDrug(id);
+    Registro.toast('Fármaco agregado');
+    return '';
+  });
+  if (!drug) mostrarTomas(form);
+}
+
+// Formulario de dosis: nueva (p = null) o edición de una dosis propia.
+function formDosis(drug, p) {
+  const form = abrirModal((p ? 'Editar dosis — ' : 'Agregar dosis — ') + drug.name, camposDosis(p), (f) => {
+    const dosis = leerDosis(f);
+    if (typeof dosis === 'string') return dosis;
+    let pid;
+    if (p) { Personal.editarDosis(drug.id, p.id, { ...dosis, tomas: dosis.tomas }); pid = p.id; }
+    else pid = Personal.agregarDosis(drug.id, dosis);
+    recargar();
+    if (!dosis.sp.includes(state.sp)) {
+      state.sp = dosis.sp[0];
+      store.set('uv.sp', state.sp);
+      syncSpecies();
+    }
+    const i = presetsFor(byId[drug.id]).findIndex((x) => x.id === pid);
+    state.drug = byId[drug.id];
+    state.pi = Math.max(0, i);
+    clearCRI();
+    renderDetail();
+    Registro.toast(p ? 'Dosis actualizada' : 'Dosis agregada');
+    return '';
+  });
+  mostrarTomas(form);
+}
+
 function syncSpecies() {
   document.querySelectorAll('#species button').forEach((b) => b.classList.toggle('on', b.dataset.sp === state.sp));
 }
 
 // Llamado desde Android al presionar "atrás": devuelve true si lo manejó la app.
 window.appBack = function () {
+  if (cerrarModal()) return true;
   if (state.drug) { history.back(); return true; }
   return false;
 };

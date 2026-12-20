@@ -180,3 +180,26 @@ details.drug-info li { margin: 3px 0; }
 }
 details.ref ul { padding-left: 18px; margin: 8px 0 0; }
 details.ref li { margin: 4px 0; }
+
+/* Fármacos y dosis propios */
+.add-btn { display: block; width: 100%; border: 2px dashed var(--accent); background: transparent; color: var(--accent); border-radius: 12px; padding: 10px; font-weight: 700; margin: 2px 0 10px; }
+.user-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.user-actions:empty { display: none; }
+.user-actions button { border: 1px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; }
+.user-actions button.del { border-color: var(--bad); color: var(--bad); }
+.tag.mia { background: #f3e3fb; color: #6b2a9b; }
+.modal-ov { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+.modal-box { background: var(--card); color: var(--text); width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.modal-box h3 { margin: 0 0 6px; font-size: 18px; }
+.modal-box h4.m-sub { margin: 16px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.modal-box > input, .modal-box .m-tomas input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 16px; }
+.modal-box select { width: 100%; font-size: 16px; }
+.modal-box { overflow-x: hidden; }
+.modal-box .inrow input { font-size: 16px; width: 0; flex: 1 1 60px; }
+.modal-box .inrow select { width: auto; flex: 0 0 auto; }
+.modal-err { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 9px 12px; margin-top: 12px; font-weight: 600; font-size: 14px; }
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+.modal-btns button { flex: 1; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; border: 2px solid var(--accent); }
+.m-cancel { background: transparent; color: var(--accent); }
+.m-ok { background: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .tag.mia { background: #3a2147; color: #e0b6ff; } }

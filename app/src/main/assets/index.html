@@ -23,6 +23,7 @@
   <section id="list-view">
     <input id="search" type="search" placeholder="🔍 Buscar fármaco…" autocomplete="off">
     <div id="chips" class="chips"></div>
+    <button id="add-drug" class="add-btn">➕ Agregar fármaco</button>
     <div id="drug-list"></div>
     <p class="disclaimer">Herramienta de apoyo al cálculo. Las dosis provienen de protocolos y bibliografía de referencia y deben verificarse con criterio clínico y bibliografía actualizada antes de administrar.</p>
   </section>
@@ -31,6 +32,7 @@
     <button id="back" class="back">‹ Volver</button>
     <h2 id="d-name"></h2>
     <div id="d-contra"></div>
+    <div id="d-user" class="user-actions"></div>
     <div id="d-body">
       <div id="d-presets-wrap"><label class="lbl">Indicación</label><div id="d-presets"></div></div>
       <div id="d-info" class="card info"></div>
@@ -48,6 +50,7 @@
 <script src="registro.js"></script>
 <script src="drugs.js"></script>
 <script src="patologias.js"></script>
+<script src="personal.js"></script>
 <script src="app.js"></script>
 <script src="nav.js" data-active="dosis"></script>
 </body>

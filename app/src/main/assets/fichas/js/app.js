@@ -528,7 +528,7 @@
   // ------------------------------------------------------------- copia de seguridad
 
   // Claves de localStorage de la calculadora de dosis y la ficha anestésica.
-  const CLAVES_LOCALES = ['vetAnesthesiaChart_v1', 'uv.sp', 'uv.weight'];
+  const CLAVES_LOCALES = ['vetAnesthesiaChart_v1', 'uv.sp', 'uv.weight', 'uv.custom'];
 
   async function exportarCopia(aDrive) {
     try {

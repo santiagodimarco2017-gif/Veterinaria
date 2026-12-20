@@ -8,6 +8,7 @@
   const base = script.dataset.base || './';
   const tabs = [
     { id: 'dosis', label: 'Dosis', icon: '💊', href: base + 'index.html' },
+    { id: 'patologias', label: 'Patologías', icon: '🦠', href: base + 'patologias.html' },
     { id: 'infusion', label: 'Infusión', icon: '💧', href: base + 'infusion.html' },
     { id: 'calculos', label: 'Cálculos', icon: '🧮', href: base + 'calculos.html' },
     { id: 'fichas', label: 'Fichas', icon: '📋', href: base + 'fichas/index.html#/pacientes' },
@@ -20,7 +21,7 @@
       background: #ffffff; border-top: 1px solid #dde3e1; padding-bottom: env(safe-area-inset-bottom);
       box-shadow: 0 -2px 10px rgba(0,0,0,.06); font-family: system-ui, -apple-system, Roboto, sans-serif; }
     .appnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
-      padding: 7px 0 8px; text-decoration: none; color: #5f6b67; font-size: 10.5px; font-weight: 600; }
+      padding: 7px 0 8px; text-decoration: none; color: #5f6b67; font-size: 10px; min-width: 0; white-space: nowrap; letter-spacing: -.01em; font-weight: 600; }
     .appnav a span { font-size: 21px; line-height: 1.1; filter: grayscale(.6); opacity: .75; }
     .appnav a.on { color: #0f6e5c; }
     .appnav a.on span { filter: none; opacity: 1; }

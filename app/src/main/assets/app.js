@@ -655,12 +655,29 @@ window.appBack = function () {
   return false;
 };
 
+// Abre la calculadora desde la pestaña Patologías (?pat=<patología>&k=<fila>),
+// con la dosis y la frecuencia de esa tabla como primera indicación.
+function abrirDesdePatologia(params) {
+  if (typeof Pat === 'undefined') return;
+  const hit = Pat.buscar(params.get('pat'), params.get('k'));
+  const drug = hit && byId[hit.r.calcId];
+  if (!drug || !hit.r.d) return;
+  state.sp = hit.sec.sp;
+  store.set('uv.sp', state.sp);
+  syncSpecies();
+  drug.p = drug.p.filter((p) => !p.pat);
+  drug.p.unshift(Pat.preset(hit.sec, hit.r, hit.combo));
+  openDrug(drug.id, false);
+}
+
 function init() {
   syncSpecies();
   renderChips();
   renderList();
   bind();
+  const params = new URLSearchParams(location.search);
   history.replaceState(null, '', location.pathname);
+  if (params.get('pat')) abrirDesdePatologia(params);
 }
 
 init();

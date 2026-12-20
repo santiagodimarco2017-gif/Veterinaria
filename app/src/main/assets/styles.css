@@ -153,3 +153,30 @@ details.drug-info summary { font-weight: 600; color: var(--accent); cursor: poin
 details.drug-info > div, details.drug-info ul { margin-top: 6px; }
 details.drug-info ul { padding-left: 18px; color: var(--warn); }
 details.drug-info li { margin: 3px 0; }
+
+/* Patologías */
+.pat-sub { font-size: 13px; color: var(--muted); margin: -6px 0 8px; }
+.alert.info-note { background: var(--accent-soft); color: var(--text); }
+.pat-card { padding: 12px 14px; margin: 8px 0; }
+.pat-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pat-dose { font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 3px; }
+.pat-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.pat-note { font-size: 13px; color: var(--warn); margin-top: 4px; }
+.pat-calc { display: block; margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; text-align: center; }
+.pat-calc:active { background: var(--hl); }
+.pat-hint { margin: -2px 2px 6px; }
+.combo-t { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.pat-row.in-combo { margin-top: 6px; }
+.plus { text-align: center; font-weight: 700; color: var(--muted); margin: 6px 0 -2px; }
+.ef { flex: none; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.ef-MB { background: #d6f2e3; color: #0d6b3c; }
+.ef-B { background: #fff1c2; color: #7a5800; }
+.ef-M { background: #ffe0cc; color: #9a4310; }
+.ef-sd { background: var(--line); color: var(--muted); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .ef-MB { background: #173d2a; color: #7fe0ad; }
+  .ef-B { background: #3a3112; color: #f3d06b; }
+  .ef-M { background: #3d2414; color: #ffb27d; }
+}
+details.ref ul { padding-left: 18px; margin: 8px 0 0; }
+details.ref li { margin: 4px 0; }

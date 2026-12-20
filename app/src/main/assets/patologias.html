@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e5c">
+<title>Patologías</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Antibióticos por patología</div>
+  <div class="patient">
+    <div class="seg" id="species">
+      <button data-sp="p">🐶 Perro</button>
+      <button data-sp="g">🐱 Gato</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="list-view">
+    <input id="search" type="search" placeholder="🔍 Patología o antibiótico…" autocomplete="off">
+    <div id="chips" class="chips"></div>
+    <div id="pat-list"></div>
+    <details class="card ref" id="pat-general"><summary>📘 Reglas generales del libro</summary></details>
+    <p class="disclaimer">Tratamiento sugerido según Doti FJ, <i>Uso práctico de los antibióticos en la clínica de pequeños animales</i> (Inter-Médica, 2009), cap. 2. Es una orientación empírica: siempre que se pueda, confirmar con cultivo y antibiograma y usar el criterio clínico.</p>
+  </section>
+
+  <section id="detail-view" hidden>
+    <button id="back" class="back">‹ Patologías</button>
+    <h2 id="p-title"></h2>
+    <div id="p-body"></div>
+  </section>
+</main>
+
+<script src="patologias.js"></script>
+<script src="pat.js"></script>
+<script src="nav.js" data-active="patologias"></script>
+</body>
+</html>

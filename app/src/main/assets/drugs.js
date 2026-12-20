@@ -278,6 +278,38 @@ const DRUGS = [
     { l: 'Micobacterias / endocarditis estafilocócica', sp: 'p', d: [10, 20], u: 'mg/kg', f: 'c/8-12 h', v: 'PO', src: 'Doti', n: 'En terapia combinada (con amoxicilina-clavulánico en la endocarditis).' },
     { l: 'Micosis del SNC', sp: 'g', d: [10, 20], u: 'mg/kg', f: 'c/8 h', v: 'PO', src: 'Doti', n: 'Combinada con anfotericina B y flucitosina.' },
   ]},
+  // Agregados desde Doti, cap. 2 (tratamiento sugerido por patología).
+  { id: 'vancomicina', name: 'Vancomicina', g: 'atb', info: { tipo: 'Glucopéptido. Reservado para estafilococos resistentes.' }, p: [
+    { l: 'Infecciones óseas', sp: 'p', d: [10, 20], u: 'mg/kg', f: 'c/8-12 h', v: 'EV', src: 'Doti' },
+  ]},
+  { id: 'claritromicina', name: 'Claritromicina', g: 'atb', info: { tipo: 'Macrólido.' }, p: [
+    { l: 'Helicobacter (con amoxicilina y omeprazol)', sp: 'p', d: [5, 5], u: 'mg/kg', f: 'c/12 h, al menos 7 días', v: 'oral', src: 'Doti' },
+  ]},
+  { id: 'penidhs', name: 'Penicilina procaínica + benzatínica + dihidroestreptomicina', g: 'atb', info: {
+      tipo: 'Asociación inyectable de penicilinas de depósito con un aminoglucósido.' }, p: [
+    { l: 'Dosis general', sp: 'pg', d: [20000, 20000], u: 'UI/kg', f: 'c/72 h', v: 'IM', src: 'Doti', n: 'Equivale además a 20 mg/kg de dihidroestreptomicina; la proporción depende del producto: verificar en el prospecto.' },
+  ]},
+  { id: 'imidocarb', name: 'Imidocarb', g: 'atb', info: { tipo: 'Antiprotozoario (babesiosis, hepatozoonosis; también citado en ehrlichiosis).', pres: 'Habitual: solución al 12 % (120 mg/ml).' }, p: [
+    { l: 'Babesiosis', sp: 'p', d: [6, 6], u: 'mg/kg', f: '2 aplicaciones con 14 días de intervalo', v: 'IM', src: 'Doti' },
+  ]},
+  { id: 'diaminaceno', name: 'Diaceturato de diaminaceno (diminazeno)', g: 'atb', info: { tipo: 'Antiprotozoario (babesiosis).' }, p: [
+    { l: 'Babesiosis', sp: 'p', d: [3.5, 3.5], u: 'mg/kg', f: 'dosis única (repetir a los 7 días si hace falta)', v: 'IM', src: 'Doti' },
+  ]},
+  { id: 'toltrazuril', name: 'Toltrazuril', g: 'atb', info: { tipo: 'Anticoccidiano (hepatozoonosis).' }, p: [
+    { l: 'Hepatozoonosis', sp: 'p', d: [20, 20], u: 'mg/kg', f: 'c/24 h, 3 a 5 días', v: 'oral', src: 'Doti' },
+  ]},
+  { id: 'pirimetamina', name: 'Pirimetamina', g: 'atb', info: { tipo: 'Antiprotozoario (hepatozoonosis, junto con sulfa-trimetoprima y clindamicina).' }, p: [
+    { l: 'Hepatozoonosis', sp: 'p', d: [0.25, 0.25], u: 'mg/kg', f: 'c/24 h, 7 a 10 días', v: 'oral', src: 'Doti' },
+  ]},
+  { id: 'fluconazol', name: 'Fluconazol', g: 'atb', info: { tipo: 'Antifúngico triazólico.' }, p: [
+    { l: 'Dermatofitosis', sp: 'p', d: [5, 10], u: 'mg/kg', f: 'c/24 h', v: 'oral', src: 'Doti' },
+  ]},
+  { id: 'itraconazol', name: 'Itraconazol', g: 'atb', info: { tipo: 'Antifúngico triazólico.' }, p: [
+    { l: 'Dermatofitosis', sp: 'p', d: [5, 10], u: 'mg/kg', f: 'c/12 h', v: 'oral', src: 'Doti' },
+  ]},
+  { id: 'griseofulvina', name: 'Griseofulvina', g: 'atb', info: { tipo: 'Antifúngico para dermatofitos. Dar con comida grasa.', prec: ['Teratogénica: contraindicada en la gestación.'] }, p: [
+    { l: 'Dermatofitosis', sp: 'p', d: [25, 50], u: 'mg/kg', f: 'c/12 h', v: 'oral', src: 'Doti' },
+  ]},
   { id: 'tilosina', name: 'Tilosina', g: 'atb', p: [
     { l: 'Parenteral', sp: 'pg', d: [5, 20], u: 'mg/kg', f: 'c/12 h', v: 'EV, SC', src: 'Doti' },
     { l: 'ERA, colitis clostridial, micoplasmas', sp: 'pg', d: [10, 20], u: 'mg/kg', f: 'c/12-24 h', v: 'v.o.' },

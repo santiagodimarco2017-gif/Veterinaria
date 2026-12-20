@@ -49,6 +49,17 @@ protocolo propio) o sin etiqueta (listado inicial).
 - Para infusiones continuas calcula ml/h y cómo preparar la jeringa o bolsa.
 - Incluye "Cálculo libre" para cualquier fármaco que no esté en la lista.
 
+## Antibióticos por patología
+
+Pestaña **🦠 Patologías**: tratamiento antibiótico sugerido para 30 patologías
+(20 de perro y 10 de gato), según Doti FJ, *Uso práctico de los antibióticos en la
+clínica de pequeños animales* (Inter-Médica, 2009), cap. 2. Se busca por patología o
+por antibiótico y se filtra por aparato. Cada fila muestra dosis, frecuencia, vía,
+dosis alta/baja, eficacia (MB/B/M) y duración; las combinaciones muestran cada
+fármaco por separado. **🧮 Calcular** abre la calculadora de Dosis con esa dosis ya
+cargada para obtener ml o comprimidos según el peso. Los datos están en
+`patologias.js`; las dudas del escaneo están marcadas con ⚠.
+
 ## Descargar el APK
 
 Cada push compila el APK con GitHub Actions y lo publica en **Releases** (`DosisVet.apk`).

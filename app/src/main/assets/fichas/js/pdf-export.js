@@ -16,7 +16,7 @@ const PdfExport = (() => {
     doc.text(config.institucion || 'Historia clínica veterinaria', 10, 10);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.text(config.catedra || 'Clínica de animales de compañía', 10, 16);
+    doc.text(config.subtitulo || 'Clínica de animales de compañía', 10, 16);
     doc.setFontSize(8);
     doc.text(config.profesional || 'Dosis Vet', 10, 21);
     doc.setTextColor(0, 0, 0);
@@ -171,16 +171,16 @@ const PdfExport = (() => {
       ['Frecuencia respiratoria', eog.fr ? `${eog.fr} rpm` : '—'],
       ['Mucosas / TLLC', `${eog.mucosas || '—'} · TLLC ${eog.tllc || '—'}"`],
     ]);
-    const gangliosAlterados = FCV.GANGLIOS.filter(g => eog.ganglios[g] && eog.ganglios[g].alterado);
+    const gangliosAlterados = FICHA.GANGLIOS.filter(g => eog.ganglios[g] && eog.ganglios[g].alterado);
     y = tabla(doc, y, [
-      ['Ganglios alterados', gangliosAlterados.length ? gangliosAlterados.map(g => `${FCV.GANGLIOS_LABEL[g]}: ${eog.ganglios[g].desc || 's/d'}`).join(' | ') : 'Sin alteraciones'],
+      ['Ganglios alterados', gangliosAlterados.length ? gangliosAlterados.map(g => `${FICHA.GANGLIOS_LABEL[g]}: ${eog.ganglios[g].desc || 's/d'}`).join(' | ') : 'Sin alteraciones'],
     ]);
 
     y = seccionTitulo(doc, 'Exploración clínica particular (EOP)', y);
     doc.autoTable({
       startY: y,
       head: [['Sistema', 'Estado', 'Hallazgo']],
-      body: FCV.SISTEMAS_EOP.map(s => {
+      body: FICHA.SISTEMAS_EOP.map(s => {
         const d = ficha.eop[s.key];
         return [s.label, d.estado === 'patologico' ? 'Patológico' : 'Normal', d.estado === 'patologico' ? (d.desc || '—') : '—'];
       }),

@@ -1,8 +1,8 @@
-// ficha-fcv.js — estructura clínica troncal de la ficha de animales de
+// ficha.js — estructura clínica troncal de la ficha de animales de
 // compañía.
 'use strict';
 
-const FCV = (() => {
+const FICHA = (() => {
 
   // ---------------------------------------------------------------------
   // Razas con predisposiciones más frecuentes (lista curada, no exhaustiva).

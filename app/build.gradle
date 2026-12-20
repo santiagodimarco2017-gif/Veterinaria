@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'ar.fcv.unidadvet'
+    namespace 'ar.dosisvet'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'ar.fcv.unidadvet.dosis'
+        applicationId 'ar.dosisvet.app'
         minSdk 24
         targetSdk 35
         // En CI se pasa -PbuildNumber=<n> para que cada APK sea una versión mayor.
@@ -21,10 +21,10 @@ android {
     def ks = System.getenv('KEYSTORE_FILE')
     signingConfigs {
         if (ks) {
-            unidadvet {
+            dosisvet {
                 storeFile file(ks)
                 storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias 'unidadvet'
+                keyAlias 'dosisvet'
                 keyPassword System.getenv('KEYSTORE_PASSWORD')
             }
         }
@@ -35,7 +35,7 @@ android {
             minifyEnabled false
             // Sin secrets se firma con la clave de depuración (instala igual,
             // pero puede pedir desinstalar la versión anterior al actualizar).
-            signingConfig ks ? signingConfigs.unidadvet : signingConfigs.debug
+            signingConfig ks ? signingConfigs.dosisvet : signingConfigs.debug
         }
     }
 

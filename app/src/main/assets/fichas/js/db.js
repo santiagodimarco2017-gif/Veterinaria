@@ -2,7 +2,7 @@
 'use strict';
 
 const DB = (() => {
-  const DB_NAME = 'ficha-clinica-fcv';
+  const DB_NAME = 'dosisvet-fichas';
   const DB_VERSION = 2; // v2: store de internaciones
   let dbPromise = null;
 

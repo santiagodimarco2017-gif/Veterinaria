@@ -396,7 +396,7 @@ const Internacion = (() => {
     async function registrarEnHistoria(pdf) {
       let f = i.fichaId ? await DB.fichas.get(i.fichaId) : null;
       if (!f) {
-        f = FCV.nuevaFicha(i.patientId);
+        f = FICHA.nuevaFicha(i.patientId);
         f.peso = i.peso || '';
         f.anamnesis.motivoConsulta = 'Internación: ' + (i.motivo || '');
         i.fichaId = f.id;

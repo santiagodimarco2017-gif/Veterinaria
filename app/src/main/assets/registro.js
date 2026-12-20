@@ -1,7 +1,7 @@
 // registro.js — guarda resultados de las calculadoras (dosis, infusión,
 // fluidos, transfusión, nutrición) y la ficha anestésica en la historia
 // clínica de un paciente (store "fichas" de IndexedDB, campo `registros`).
-// Requiere: fichas/js/utils.js, fichas/js/db.js y fichas/js/ficha-fcv.js.
+// Requiere: fichas/js/utils.js, fichas/js/db.js y fichas/js/ficha.js.
 'use strict';
 
 const Registro = (() => {
@@ -73,7 +73,7 @@ const Registro = (() => {
     const hoy = Utils.todayISO();
     const deHoy = fichas.filter((f) => f.fechaAtencion === hoy).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     if (deHoy.length) return deHoy[0];
-    const f = FCV.nuevaFicha(patientId);
+    const f = FICHA.nuevaFicha(patientId);
     try {
       const w = JSON.parse(localStorage.getItem('uv.weight') || 'null');
       const n = parseFloat(String(w || '').replace(',', '.'));

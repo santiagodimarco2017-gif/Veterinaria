@@ -1,4 +1,4 @@
-package ar.fcv.unidadvet;
+package ar.dosisvet;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

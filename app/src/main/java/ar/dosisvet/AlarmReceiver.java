@@ -1,4 +1,4 @@
-package ar.fcv.unidadvet;
+package ar.dosisvet;
 
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -24,7 +24,7 @@ import org.json.JSONObject;
 public class AlarmReceiver extends BroadcastReceiver {
 
     static final String CHANNEL = "internacion";
-    static final String ACTION = "ar.fcv.unidadvet.AVISO";
+    static final String ACTION = "ar.dosisvet.AVISO";
     private static final String PREFS = "avisos";
 
     @Override

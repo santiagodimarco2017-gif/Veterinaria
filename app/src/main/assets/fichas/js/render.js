@@ -164,7 +164,7 @@ const Render = (() => {
   }
 
   function razaField(p) {
-    const lista = p.paciente.especie === 'felino' ? FCV.RAZAS_FELINAS : FCV.RAZAS_CANINAS;
+    const lista = p.paciente.especie === 'felino' ? FICHA.RAZAS_FELINAS : FICHA.RAZAS_CANINAS;
     const match = lista.find(r => r.nombre === p.paciente.raza);
     const datalistId = 'lista-razas';
     const options = lista.map(r => `<option value="${esc(r.nombre)}">`).join('');
@@ -223,7 +223,7 @@ const Render = (() => {
     return accordion('Plan sanitario de base', '💉', `
       <h4 class="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-2">Desparasitación</h4>
       <div class="grid grid-cols-1 gap-x-3">
-        ${select({ label: 'Última fecha de desparasitación', path: 'planSanitario.desparasitacionUltimaFecha', value: ps.desparasitacionUltimaFecha, options: FCV.OPCIONES_ULTIMA_DESPARASITACION })}
+        ${select({ label: 'Última fecha de desparasitación', path: 'planSanitario.desparasitacionUltimaFecha', value: ps.desparasitacionUltimaFecha, options: FICHA.OPCIONES_ULTIMA_DESPARASITACION })}
         ${field({ label: '¿Con qué está desparasitado? (principio activo y dosis)', path: 'planSanitario.desparasitacionProducto', value: ps.desparasitacionProducto })}
       </div>
       <hr class="my-4 border-slate-200 dark:border-slate-700" />
@@ -237,7 +237,7 @@ const Render = (() => {
   // --- sección 4: anamnesis -------------------------------------------------
 
   function seccionAnamnesis(f) {
-    const pares = FCV.PARES_SEMIOLOGICOS.map(par => `
+    const pares = FICHA.PARES_SEMIOLOGICOS.map(par => `
       <div class="flex gap-2 mb-1.5">
         <button type="button" data-quick-insert="anamnesis.motivoConsulta" data-quick-text="${esc(par.a)}"
           class="flex-1 text-xs rounded-lg border border-slate-300 dark:border-slate-600 py-2 px-2 active:bg-emerald-50 dark:active:bg-emerald-900/40">${esc(par.a)}</button>
@@ -265,7 +265,7 @@ const Render = (() => {
   }
 
   function constanteVital({ label, path, value, rango, especie }) {
-    const estado = FCV.evaluarConstante(value, rango);
+    const estado = FICHA.evaluarConstante(value, rango);
     const cls = semaforoClase(estado);
     return `
       <label class="block mb-3">
@@ -277,12 +277,12 @@ const Render = (() => {
 
   function seccionEOG(f, especie) {
     const eog = f.eog;
-    const rangos = FCV.RANGOS_VITALES[especie] || FCV.RANGOS_VITALES.canino;
-    const ganglios = FCV.GANGLIOS.map(g => {
+    const rangos = FICHA.RANGOS_VITALES[especie] || FICHA.RANGOS_VITALES.canino;
+    const ganglios = FICHA.GANGLIOS.map(g => {
       const gg = eog.ganglios[g] || { alterado: false, desc: '' };
       return `
         <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 mb-2">
-          ${checkbox({ label: FCV.GANGLIOS_LABEL[g], path: `eog.ganglios.${g}.alterado`, checked: gg.alterado })}
+          ${checkbox({ label: FICHA.GANGLIOS_LABEL[g], path: `eog.ganglios.${g}.alterado`, checked: gg.alterado })}
           ${gg.alterado ? field({ label: 'Tamaño, forma, movilidad, temperatura, dolor', path: `eog.ganglios.${g}.desc`, value: gg.desc }) : ''}
         </div>`;
     }).join('');
@@ -311,7 +311,7 @@ const Render = (() => {
   // --- sección 6: exploración por sistemas (EOP) ---------------------------
 
   function seccionEOP(f) {
-    const sistemas = FCV.SISTEMAS_EOP.map(s => {
+    const sistemas = FICHA.SISTEMAS_EOP.map(s => {
       const data = f.eop[s.key];
       return `
         <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 mb-2">
@@ -372,7 +372,7 @@ const Render = (() => {
       ${metodos}
       <hr class="my-4 border-slate-200 dark:border-slate-700" />
       ${textarea({ label: 'Diagnóstico definitivo', path: 'diagnostico.definitivo', value: d.definitivo, rows: 2 })}
-      ${select({ label: 'Clasificación del diagnóstico', path: 'diagnostico.clasificacionDefinitivo', value: d.clasificacionDefinitivo, options: ['', ...FCV.CLASIFICACION_DIAGNOSTICO_DEFINITIVO] })}
+      ${select({ label: 'Clasificación del diagnóstico', path: 'diagnostico.clasificacionDefinitivo', value: d.clasificacionDefinitivo, options: ['', ...FICHA.CLASIFICACION_DIAGNOSTICO_DEFINITIVO] })}
       ${radioGroup({ label: 'Pronóstico', path: 'diagnostico.pronostico', value: d.pronostico, options: ['Favorable', 'Desfavorable', 'Reservado'] })}
     `, { id: 'acc-diagnostico' });
   }
@@ -431,7 +431,7 @@ const Render = (() => {
           <button type="button" data-remove-recordatorio="${i}" class="text-xs text-red-600">Quitar</button>
         </div>
         <div class="grid grid-cols-2 gap-x-3">
-          <div class="col-span-2">${select({ label: 'Tipo', path: `recordatorios.${i}.tipo`, value: r.tipo, options: FCV.TIPOS_RECORDATORIO })}</div>
+          <div class="col-span-2">${select({ label: 'Tipo', path: `recordatorios.${i}.tipo`, value: r.tipo, options: FICHA.TIPOS_RECORDATORIO })}</div>
           <div>${field({ label: 'Fecha', path: `recordatorios.${i}.fecha`, value: r.fecha, type: 'date' })}</div>
           <div>${field({ label: 'Hora (opcional)', path: `recordatorios.${i}.hora`, value: r.hora, type: 'time', hint: 'Sin hora queda como evento de todo el día' })}</div>
           <div class="col-span-2">${field({ label: 'Notas', path: `recordatorios.${i}.notas`, value: r.notas, extra: 'placeholder="Ej: refuerzo antirrábica, control post-quirúrgico..."' })}</div>

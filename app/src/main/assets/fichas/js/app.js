@@ -48,9 +48,9 @@
       debouncedSave();
 
       if (el.dataset.vital) {
-        const rango = FCV.RANGOS_VITALES[data.__especie || 'canino'][el.dataset.vital.split('.').pop()];
+        const rango = FICHA.RANGOS_VITALES[data.__especie || 'canino'][el.dataset.vital.split('.').pop()];
         if (rango) {
-          const estado = FCV.evaluarConstante(value, rango);
+          const estado = FICHA.evaluarConstante(value, rango);
           const cls = estado === 'alerta'
             ? 'border-red-400 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300'
             : estado === 'normal'
@@ -184,7 +184,7 @@
     renderInto(Render.patientListScreen(patients, ultimaPorPaciente));
 
     document.getElementById('btn-nuevo-paciente').addEventListener('click', async () => {
-      const p = FCV.nuevoPaciente();
+      const p = FICHA.nuevoPaciente();
       await DB.patients.put(p);
       location.hash = `#/paciente/${p.id}`;
     });
@@ -244,7 +244,7 @@
       // no perder una edición reciente que el autoguardado debounced todavía
       // no haya escrito en IndexedDB.
       await guardar(p);
-      const f = FCV.nuevaFicha(p.id);
+      const f = FICHA.nuevaFicha(p.id);
       await DB.fichas.put(f);
       location.hash = `#/consulta/${f.id}`;
     }
@@ -279,7 +279,7 @@
 
     root.addEventListener('click', async (e) => {
       if (e.target.id === 'btn-add-rx') {
-        f.tratamiento.prescripciones.push(FCV.nuevaPrescripcion());
+        f.tratamiento.prescripciones.push(FICHA.nuevaPrescripcion());
         await guardar(f);
         renderInto(Render.consultaScreen(f, p));
         return;
@@ -294,7 +294,7 @@
 
       if (e.target.id === 'btn-add-recordatorio') {
         f.recordatorios = f.recordatorios || [];
-        f.recordatorios.push(FCV.nuevoRecordatorio());
+        f.recordatorios.push(FICHA.nuevoRecordatorio());
         await guardar(f);
         renderInto(Render.consultaScreen(f, p));
         return;
@@ -564,7 +564,7 @@
     if (copia && copia.tipo === 'consulta' && copia.paciente && copia.ficha) {
       copia.patients = [copia.paciente]; copia.fichas = [copia.ficha];
     }
-    if (!copia || !['DosisVet', 'DosisVet-FCV'].includes(copia.app) || !Array.isArray(copia.patients) || !Array.isArray(copia.fichas)) {
+    if (!copia || !/^DosisVet/.test(copia.app || '') || !Array.isArray(copia.patients) || !Array.isArray(copia.fichas)) {
       showToast('El archivo no es una copia de esta app.', 'error');
       return;
     }
